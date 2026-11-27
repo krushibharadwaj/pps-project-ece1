@@ -1,0 +1,134 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX 40
+
+struct Team
+{
+    char name[50];
+    int points;
+    int goalDiff;
+    int originalPos;
+};
+
+/* Compare teams for sorting */
+int compareTeams(const void *pa, const void *pb)
+{
+    const struct Team *a = pa;
+    const struct Team *b = pb;
+
+    if (a->points != b->points)
+        return a->points > b->points ? -1 : 1;
+
+    if (a->goalDiff != b->goalDiff)
+        return a->goalDiff > b->goalDiff ? -1 : 1;
+
+    if (a->originalPos != b->originalPos)
+        return a->originalPos < b->originalPos ? -1 : 1;
+
+    return 0;
+}
+
+/* Search for the first matching team */
+int binarySearch(struct Team t[], int n,
+                 int points, int goalDiff)
+{
+    int low = 0, high = n - 1;
+
+    while (low <= high)
+    {
+        int mid = low + (high - low) / 2;
+
+        if (t[mid].points == points &&
+            t[mid].goalDiff == goalDiff)
+        {
+            /* Find first matching pair */
+            while (mid > 0 &&
+                   t[mid - 1].points == points &&
+                   t[mid - 1].goalDiff == goalDiff)
+            {
+                mid--;
+            }
+
+            return mid;
+        }
+
+        if (t[mid].points > points ||
+           (t[mid].points == points &&
+            t[mid].goalDiff > goalDiff))
+        {
+            low = mid + 1;
+        }
+        else
+        {
+            high = mid - 1;
+        }
+    }
+
+    return -1;
+}
+
+int main()
+{
+    struct Team t[MAX];
+    int n, points, goalDiff, result;
+
+    printf("Enter number of teams (maximum 40): ");
+    scanf("%d", &n);
+
+    if (n < 1 || n > MAX)
+    {
+        printf("INVALID NUMBER OF TEAMS");
+        return 0;
+    }
+
+    /* Input team details */
+    for (int i = 0; i < n; i++)
+    {
+        printf("\nEnter team name: ");
+        scanf("%49s", t[i].name);
+
+        printf("Enter points: ");
+        scanf("%d", &t[i].points);
+
+        printf("Enter goal difference: ");
+        scanf("%d", &t[i].goalDiff);
+
+        t[i].originalPos = i;
+    }
+
+    /* Sort teams */
+    qsort(t, n, sizeof(struct Team), compareTeams);
+
+    printf("\n--- RANKING OF TEAMS ---\n");
+
+    for (int i = 0; i < n; i++)
+    {
+        printf("%d. %s | Points: %d | Goal Difference: %d\n",
+               i + 1, t[i].name,
+               t[i].points, t[i].goalDiff);
+    }
+
+    /* Search for a team */
+    printf("\nEnter points to search: ");
+    scanf("%d", &points);
+
+    printf("Enter goal difference to search: ");
+    scanf("%d", &goalDiff);
+
+    result = binarySearch(t, n, points, goalDiff);
+
+    if (result != -1)
+    {
+        printf("\nTEAM FOUND\n");
+        printf("Team Name: %s\n", t[result].name);
+        printf("Points: %d\n", t[result].points);
+        printf("Goal Difference: %d\n", t[result].goalDiff);
+    }
+    else
+    {
+        printf("\nTEAM NOT FOUND\n");
+    }
+
+    return 0;
+}
