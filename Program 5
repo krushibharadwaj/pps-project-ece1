@@ -1,0 +1,64 @@
+#include <stdio.h>
+
+enum Status
+{
+    OK = 1,
+    INVALID = 0
+};
+
+int calculateMatch(int validCode, int scoreA, int scoreB,
+                   int *newA, int *newB)
+{
+    int a, b;
+
+    /* Check valid input and NULL pointers */
+    if (!validCode || newA == NULL || newB == NULL)
+        return INVALID;
+
+    /* Check whether both pointers have same address */
+    if (newA == newB)
+        return INVALID;
+
+    /* Store scores temporarily */
+    a = scoreA;
+    b = scoreB;
+
+    /* Update scores only after validation */
+    *newA = a;
+    *newB = b;
+
+    return OK;
+}
+
+int main()
+{
+    int teamA = 10, teamB = 7;
+    int status;
+
+    printf("Initial Team A = %d\n", teamA);
+    printf("Initial Team B = %d\n", teamB);
+
+    /* Different addresses */
+    status = calculateMatch(1, 13, 8, &teamA, &teamB);
+
+    if (status == OK)
+        printf("\nValid match!\n");
+    else
+        printf("\nInvalid match!\n");
+
+    printf("Team A = %d\n", teamA);
+    printf("Team B = %d\n", teamB);
+
+    /* Same address for both pointers */
+    status = calculateMatch(1, 20, 5, &teamA, &teamA);
+
+    if (status == OK)
+        printf("\nValid match!\n");
+    else
+        printf("\nInvalid match!\n");
+
+    printf("Team A = %d\n", teamA);
+    printf("Team B = %d\n", teamB);
+
+    return 0;
+}
