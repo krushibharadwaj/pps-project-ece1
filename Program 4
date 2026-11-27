@@ -1,0 +1,62 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 40
+
+/* Function to read team name safely */
+int readTeamName(char name[32])
+{
+    size_t len;
+    int ch;
+
+    if (fgets(name, 32, stdin) == NULL)
+        return 0;
+
+    len = strlen(name);
+
+    /* Remove newline if present */
+    if (len > 0 && name[len - 1] == '\n')
+    {
+        name[len - 1] = '\0';
+        return 1;
+    }
+
+    /* Check the next character */
+    ch = getchar();
+
+    if (ch == '\n' || ch == EOF)
+        return 1;
+
+    /* Discard remaining characters */
+    while (ch != '\n' && ch != EOF)
+        ch = getchar();
+
+    name[0] = '\0';
+
+    return -1;
+}
+
+int main()
+{
+    char name[32];
+    int result;
+
+    printf("Enter team name: ");
+
+    result = readTeamName(name);
+
+    if (result == 1)
+    {
+        printf("Team name accepted: %s\n", name);
+    }
+    else if (result == 0)
+    {
+        printf("No input available (EOF).\n");
+    }
+    else
+    {
+        printf("Team name is too long. Try again.\n");
+    }
+
+    return 0;
+}
